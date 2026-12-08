@@ -6,19 +6,20 @@ package br.com.ifba.pessoa.entity;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @Entity
 @DiscriminatorValue("ADMIN")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Admin extends Pessoa {
 
-    protected Admin() { }
-    
     public Admin(String nome, String cpf, String telefone, String email) {
         super(nome, cpf, telefone, email);
     }
-    
+
     @Override
     public String descreverFuncao() {
         return getNome() + " é administrador e gerencia os usuários do sistema";
-    } 
+    }
 }

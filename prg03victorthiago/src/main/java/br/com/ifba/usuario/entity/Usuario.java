@@ -5,43 +5,53 @@
 package br.com.ifba.usuario.entity;
 
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
-import br.com.ifba.usuario.interfaces.Autenticavel;
-import java.util.List;
-import java.util.Collections;
-import java.util.ArrayList;
 import br.com.ifba.pessoa.entity.Pessoa;
+import br.com.ifba.usuario.interfaces.Autenticavel;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
-import java.util.Objects;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "usuarios")
+@NoArgsConstructor
+@ToString(exclude = "senha")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class Usuario extends PersistenceEntity implements Autenticavel {
 
+    @Getter
+    @EqualsAndHashCode.Include // a identidade de um Usuario é o login
     @Column(name = "login", nullable = false, unique = true, length = 50)
     private String login;
 
+    @Getter
     @Column(name = "senha", nullable = false)
     private String senha;
 
+    @Getter
+    @Setter
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
     private StatusUsuario status = StatusUsuario.ATIVO;
 
     // O cascade = ALL faz o Hibernate salvar e apagar a Pessoa junto com o Usuario.
-    //O EAGER traz a pessoa na mesma consulta, e a listagem precisa do nome
+    // O EAGER traz a pessoa na mesma consulta, e a listagem precisa do nome
+    @Getter
     @OneToOne(cascade = CascadeType.ALL, fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "pessoa_id", nullable = false)
     private Pessoa pessoa;
@@ -49,28 +59,26 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @Transient
     private final List<Perfil> perfis = new ArrayList<>();
 
+    @Getter
     @Transient
     private Perfil perfilAtivo;
-   
+
     @Override
     public boolean autenticar(String login, String senha) {
         return this.login.equals(login) && this.senha.equals(senha);
     }
 
-    public Usuario() {
-    }
- 
     public Usuario(Pessoa pessoa, String login, String senha) {
         this.pessoa = pessoa;
         this.login = login;
         this.senha = senha;
     }
-    
+
     public Usuario(Pessoa pessoa, String login, String senha, Perfil perfil) {
         this(pessoa, login, senha);
         adicionarPerfil(perfil);
     }
-    
+
     public final void adicionarPerfil(Perfil perfil) {
         if (perfil != null && !perfis.contains(perfil)) {
             perfis.add(perfil);
@@ -79,13 +87,9 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
             }
         }
     }
- 
+
     public List<Perfil> getPerfis() {
         return Collections.unmodifiableList(perfis);
-    }
- 
-    public Perfil getPerfilAtivo() {
-        return perfilAtivo;
     }
 
     public void setPerfilAtivo(Perfil perfil) {
@@ -95,59 +99,18 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
         this.perfilAtivo = perfil;
     }
 
-    public String getLogin() {
-        return login;
-    }
-
-public void setLogin(String login) {
-    if (ValidadorUsuario.contemPalavraProibida(login)) {
-        throw new IllegalArgumentException("Login contém palavra não permitida.");
-    }
-    this.login = login;
-}
-
-    public String getSenha() {
-        return senha;
-    }
-
-public void setSenha(String senha) {
-    if (!ValidadorUsuario.senhaForte(senha)) {
-        throw new IllegalArgumentException("Senha não atende ao tamanho mínimo.");
-    }
-    this.senha = senha;
-}
-
-    public StatusUsuario getStatus() {
-        return status;
-    }
-
-    public void setStatus(StatusUsuario status) {
-        this.status = status;
-    }
-
-    public Pessoa getPessoa() {
-        return pessoa;
-    }
-
-    @Override
-    public int hashCode() {
-        int hash = 7;
-        hash = 31 * hash + Objects.hashCode(this.login);
-        return hash;
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
+    // setters com regra de negócio: o Lombok não pode gerar estes dois
+    public void setLogin(String login) {
+        if (ValidadorUsuario.contemPalavraProibida(login)) {
+            throw new IllegalArgumentException("Login contém palavra não permitida.");
         }
-        if (obj == null) {
-            return false;
+        this.login = login;
+    }
+
+    public void setSenha(String senha) {
+        if (!ValidadorUsuario.senhaForte(senha)) {
+            throw new IllegalArgumentException("Senha não atende ao tamanho mínimo.");
         }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final Usuario other = (Usuario) obj;
-        return Objects.equals(this.login, other.login);
+        this.senha = senha;
     }
 }

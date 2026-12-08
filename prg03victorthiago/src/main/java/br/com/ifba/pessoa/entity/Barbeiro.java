@@ -7,16 +7,23 @@ package br.com.ifba.pessoa.entity;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @DiscriminatorValue("BARBEIRO")
-public class Barbeiro extends Pessoa{
-    
-     // nullable (padrão): na tabela única, Cliente e Admin deixam essa coluna vazia
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@ToString(callSuper = true)
+public class Barbeiro extends Pessoa {
+
+    // nullable (padrão): na tabela única, Cliente e Admin deixam essa coluna vazia
+    @Getter
+    @Setter
     @Column(name = "especialidade", length = 100)
     private String especialidade;
-    
-    protected Barbeiro() { }
 
     public Barbeiro(String nome, String cpf, String telefone, String email, String especialidade) {
         super(nome, cpf, telefone, email);
@@ -25,6 +32,6 @@ public class Barbeiro extends Pessoa{
 
     @Override
     public String descreverFuncao() {
-        return "Barbeiro: "+ getNome()+ ", especialidade: "+this.especialidade;
-    } 
+        return "Barbeiro: " + getNome() + ", especialidade: " + getEspecialidade();
+    }
 }
