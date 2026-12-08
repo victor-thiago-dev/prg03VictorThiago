@@ -10,15 +10,13 @@ import br.com.ifba.pessoa.entity.Admin;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
 public class AdminService implements AdminIService {
 
     private final AdminIDao dao;
-
-    public AdminService(AdminIDao dao) {
-        this.dao = dao;
-    }
 
     @Override
     public Admin save(Admin admin) {

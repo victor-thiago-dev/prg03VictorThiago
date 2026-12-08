@@ -10,16 +10,14 @@ import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PerfilService implements PerfilIService {
 
     private final PerfilIDao dao;
-
-    public PerfilService(PerfilIDao dao) {
-        this.dao = dao;
-    }
 
     @Override
     public Perfil save(Perfil perfil) {

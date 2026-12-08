@@ -6,22 +6,20 @@ package br.com.ifba.pessoa.entity;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-/**
- *
- * @author victo
- */
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 @Entity
 @DiscriminatorValue("CLIENTE")
-public class Cliente extends Pessoa{
-    
-    protected Cliente() { }
-    
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class Cliente extends Pessoa {
+
     public Cliente(String nome, String cpf, String telefone, String email) {
         super(nome, cpf, telefone, email);
     }
 
     @Override
     public String descreverFuncao() {
-        return getNome() + " é cliente e agenda serviços na barbearia"; 
+        return getNome() + " é cliente e agenda serviços na barbearia";
     }
 }

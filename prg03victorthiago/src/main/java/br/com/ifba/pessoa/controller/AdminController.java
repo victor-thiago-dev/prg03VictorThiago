@@ -8,16 +8,14 @@ import br.com.ifba.pessoa.entity.Admin;
 import br.com.ifba.pessoa.service.AdminIService;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 @Controller
+@RequiredArgsConstructor
 public class AdminController implements AdminIController {
 
     private final AdminIService service;
-
-    public AdminController(AdminIService service) {
-        this.service = service;
-    }
 
     @Override
     public Admin save(Admin admin) {

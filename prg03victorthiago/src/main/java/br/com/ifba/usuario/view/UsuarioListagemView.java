@@ -20,8 +20,10 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class UsuarioListagemView extends JFrame {
 
@@ -88,8 +90,9 @@ public class UsuarioListagemView extends JFrame {
                 modelo.addRow(new Object[]{u.getLogin(), u.getPessoa().getNome(), u.getStatus().name()});
             }
         } catch (RuntimeException e) {
+            log.error("Falha ao carregar os usuários", e);
             JOptionPane.showMessageDialog(this,
-                    "Não foi possível carregar os usuarios. Verifique se o banco de dados está acessível.",
+                    "Não foi possível carregar os usuários. Verifique se o banco de dados está acessível.",
                     "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -131,6 +134,7 @@ public class UsuarioListagemView extends JFrame {
         } catch (UsuarioNaoEncontradoException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
         } catch (RuntimeException e) {
+            log.error("Falha ao remover o usuário {}", login, e);
             JOptionPane.showMessageDialog(this,
                     "Não foi possível remover. Verifique se o banco de dados está acessível.",
                     "Erro", JOptionPane.ERROR_MESSAGE);

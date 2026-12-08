@@ -25,7 +25,9 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class UsuarioCadastroView extends JDialog {
 
     private final UsuarioIController controller;
@@ -131,6 +133,7 @@ public class UsuarioCadastroView extends JDialog {
         } catch (NegocioException e) {
             aviso(e.getMessage());
         } catch (RuntimeException e) {
+            log.error("Falha ao salvar o usuário", e);
             JOptionPane.showMessageDialog(this,
                     "Não foi possível salvar. Verifique se CPF, e-mail ou login já estão cadastrados "
                     + "e se o banco de dados está acessível.",
