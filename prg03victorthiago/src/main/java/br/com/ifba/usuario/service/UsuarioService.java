@@ -9,61 +9,69 @@ import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.usuario.dao.UsuarioIDao;
 import br.com.ifba.usuario.entity.StatusUsuario;
 import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class UsuarioService implements UsuarioIService {
 
     private final UsuarioIDao dao;
-
-    public UsuarioService(UsuarioIDao dao) {
-        this.dao = dao; // recebe, não cria
-    }
 
     // regras de negócio: valem para qualquer tela (ou API) que chamar
     @Override
     public Usuario save(Usuario usuario) {
         if (usuario == null) {
-            throw new NegocioException("Usuário não pode ser nulo.");
+            throw recusar("Usuário não pode ser nulo.");
         }
+        log.info("Salvando usuário: {}", usuario.getLogin());
         Pessoa pessoa = usuario.getPessoa();
         if (pessoa == null || !ValidadorUsuario.camposPreenchidos(
                 pessoa.getNome(), pessoa.getCpf(), pessoa.getEmail(), usuario.getLogin())) {
-            throw new NegocioException("Preencha nome, CPF, e-mail e login.");
+            throw recusar("Preencha nome, CPF, e-mail e login.");
         }
         if (!ValidadorUsuario.cpfValido(pessoa.getCpf())) {
-            throw new NegocioException("CPF inválido.");
+            throw recusar("CPF inválido.");
         }
         if (ValidadorUsuario.contemPalavraProibida(usuario.getLogin())) {
-            throw new NegocioException("Login contém palavra não permitida.");
+            throw recusar("Login contém palavra não permitida.");
         }
-        if (!ValidadorUsuario.senhaForte(usuario.getSenha())) {
-            throw new NegocioException("A senha deve ter no mínimo "
+        boolean senhaForte = ValidadorUsuario.senhaForte(usuario.getSenha());
+        log.debug("senha forte: {}", senhaForte);
+        if (!senhaForte) {
+            throw recusar("A senha deve ter no mínimo "
                     + ValidadorUsuario.TAMANHO_MINIMO_SENHA + " caracteres.");
         }
         if (dao.existsByLogin(usuario.getLogin())) {
-            throw new NegocioException("Já existe um usuário com esse login.");
+            throw recusar("Já existe um usuário com esse login.");
         }
-        return dao.save(usuario);
+        Usuario salvo = dao.save(usuario);
+        log.info("Usuário cadastrado: {}", salvo.getLogin());
+        return salvo;
     }
 
     @Override
     public Usuario update(Usuario usuario) {
         if (usuario == null || usuario.getPessoa() == null
                 || !ValidadorUsuario.camposPreenchidos(usuario.getPessoa().getNome())) {
-            throw new NegocioException("O nome é obrigatório.");
+            throw recusar("O nome é obrigatório.");
         }
         if (usuario.getStatus() == null) {
-            throw new NegocioException("O status é obrigatório.");
+            throw recusar("O status é obrigatório.");
         }
+        log.info("Atualizando usuário: {}", usuario.getLogin());
         return dao.update(usuario);
     }
 
     @Override
     public void delete(Usuario usuario) {
+        log.info("Excluindo usuário: {}", usuario.getLogin());
         dao.delete(usuario);
     }
 
@@ -79,7 +87,12 @@ public class UsuarioService implements UsuarioIService {
 
     @Override
     public Usuario findByLogin(String login) {
-        return dao.findByLogin(login);
+        try {
+            return dao.findByLogin(login);
+        } catch (UsuarioNaoEncontradoException e) {
+            log.warn("login inexistente: {}", login);
+            throw e;
+        }
     }
 
     @Override
@@ -93,6 +106,12 @@ public class UsuarioService implements UsuarioIService {
         if (texto == null || texto.isBlank()) {
             return dao.findAll();
         }
+        log.debug("Buscando usuários por: {}", texto);
         return dao.findByLoginOrNome(texto.trim());
+    }
+
+    private NegocioException recusar(String motivo) {
+        log.warn("Operação recusada: {}", motivo);
+        return new NegocioException(motivo);
     }
 }

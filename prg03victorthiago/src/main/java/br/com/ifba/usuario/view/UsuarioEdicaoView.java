@@ -23,7 +23,9 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class UsuarioEdicaoView extends JDialog {
 
     private final UsuarioIController controller;
@@ -99,6 +101,7 @@ public class UsuarioEdicaoView extends JDialog {
             aviso(e.getMessage());
             dispose(); // o usuário não existe mais: a listagem recarrega
         } catch (RuntimeException e) {
+            log.error("Falha ao atualizar o usuário {}", txtLogin.getText(), e);
             JOptionPane.showMessageDialog(this,
                     "Não foi possível atualizar. Verifique se o banco de dados está acessível.",
                     "Erro", JOptionPane.ERROR_MESSAGE);
