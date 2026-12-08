@@ -8,16 +8,15 @@ import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.service.PerfilIService;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 @Controller
+@RequiredArgsConstructor
 public class PerfilController implements PerfilIController {
 
     private final PerfilIService service;
 
-    public PerfilController(PerfilIService service) {
-        this.service = service;
-    }
 
     @Override
     public Perfil save(Perfil perfil) {

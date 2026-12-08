@@ -8,16 +8,14 @@ import br.com.ifba.pessoa.entity.Cliente;
 import br.com.ifba.pessoa.service.ClienteIService;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 @Controller
+@RequiredArgsConstructor
 public class ClienteController implements ClienteIController {
 
     private final ClienteIService service;
-
-    public ClienteController(ClienteIService service) {
-        this.service = service;
-    }
 
     @Override
     public Cliente save(Cliente cliente) {

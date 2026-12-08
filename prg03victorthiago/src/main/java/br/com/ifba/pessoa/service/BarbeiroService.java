@@ -8,16 +8,14 @@ import br.com.ifba.pessoa.dao.BarbeiroIDao;
 import br.com.ifba.pessoa.entity.Barbeiro;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class BarbeiroService implements BarbeiroIService {
 
     private final BarbeiroIDao dao;
-
-    public BarbeiroService(BarbeiroIDao dao) {
-        this.dao = dao;
-    }
 
     @Override
     public Barbeiro save(Barbeiro barbeiro) {

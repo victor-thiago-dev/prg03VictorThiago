@@ -9,16 +9,14 @@ import br.com.ifba.pessoa.dao.PessoaIDao;
 import br.com.ifba.pessoa.entity.Pessoa;
 import java.util.List;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class PessoaService implements PessoaIService {
 
     private final PessoaIDao dao;
-
-    public PessoaService(PessoaIDao dao) {
-        this.dao = dao;
-    }
 
     @Override
     public Pessoa save(Pessoa pessoa) {
