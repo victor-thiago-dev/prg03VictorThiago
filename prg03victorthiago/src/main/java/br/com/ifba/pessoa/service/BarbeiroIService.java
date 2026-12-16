@@ -4,11 +4,15 @@
  */
 package br.com.ifba.pessoa.service;
 
+import br.com.ifba.barbearia.entity.Barbearia;
 import br.com.ifba.infrastructure.service.GenericIService;
 import br.com.ifba.pessoa.entity.Barbeiro;
+import br.com.ifba.servico.entity.Servico;
 import java.util.List;
 
 public interface BarbeiroIService extends GenericIService<Barbeiro> {
 
     List<Barbeiro> findByEspecialidade(String especialidade);
+
+    List<Barbeiro> findByBarbeariaAndServico(Barbearia barbearia, Servico servico);
 }
