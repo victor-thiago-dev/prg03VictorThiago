@@ -21,4 +21,6 @@ public interface BarbeiroIDao {
     List<Barbeiro> findAll();
 
     List<Barbeiro> findByEspecialidade(String especialidade);
+    
+      List<Barbeiro> findByBarbeariaId(Long barbeariaId);
 }
