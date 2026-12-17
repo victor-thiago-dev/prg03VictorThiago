@@ -36,4 +36,9 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long>,
         return buscarDoBarbeiroNoPeriodo(barbeiroId, StatusAgendamento.AGENDADO,
                 dia.atStartOfDay(), dia.plusDays(1).atStartOfDay());
     }
+    
+    @Override
+    @Query("select a from Agendamento a join fetch a.servico "
+            + "where a.cliente.id = :clienteId order by a.dataHora desc")
+    List<Agendamento> findByClienteId(@Param("clienteId") Long clienteId);
 }
