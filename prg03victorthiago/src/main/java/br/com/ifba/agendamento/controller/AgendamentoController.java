@@ -7,6 +7,7 @@ package br.com.ifba.agendamento.controller;
 import br.com.ifba.agendamento.entity.Agendamento;
 import br.com.ifba.agendamento.service.AgendamentoIService;
 import br.com.ifba.pessoa.entity.Barbeiro;
+import br.com.ifba.pessoa.entity.Cliente;
 import br.com.ifba.servico.entity.Servico;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -49,5 +50,10 @@ public class AgendamentoController implements AgendamentoIController {
     public List<Barbeiro> findBarbeirosLivres(List<Barbeiro> candidatos, Servico servico,
             LocalDateTime dataHora) {
         return service.findBarbeirosLivres(candidatos, servico, dataHora);
+    }
+    
+    @Override
+    public List<Agendamento> findByCliente(Cliente cliente) {
+        return service.findByCliente(cliente);
     }
 }
