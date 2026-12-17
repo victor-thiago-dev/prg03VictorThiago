@@ -39,6 +39,10 @@ public class UsuarioService implements UsuarioIService {
         if (!ValidadorUsuario.cpfValido(pessoa.getCpf())) {
             throw recusar("CPF inválido.");
         }
+        if (pessoa instanceof br.com.ifba.pessoa.entity.Barbeiro barbeiro
+            && barbeiro.getBarbearia() == null) {
+            throw recusar("Selecione a barbearia do barbeiro.");
+        }
         if (ValidadorUsuario.contemPalavraProibida(usuario.getLogin())) {
             throw recusar("Login contém palavra não permitida.");
         }
@@ -113,5 +117,33 @@ public class UsuarioService implements UsuarioIService {
     private NegocioException recusar(String motivo) {
         log.warn("Operação recusada: {}", motivo);
         return new NegocioException(motivo);
+    }
+    
+     private static final String LOGIN_INVALIDO = "Login ou senha inválidos.";
+
+    @Override
+    public Usuario autenticar(String login, String senha) {
+        if (!ValidadorUsuario.camposPreenchidos(login, senha)) {
+            throw recusar("Informe o login e a senha.");
+        }
+        String loginInformado = login.trim();
+        log.info("Tentativa de login: {}", loginInformado);
+        Usuario usuario;
+        try {
+            usuario = dao.findByLogin(loginInformado);
+        } catch (UsuarioNaoEncontradoException e) {
+            log.warn("Login recusado: usuário inexistente: {}", loginInformado);
+            throw new NegocioException(LOGIN_INVALIDO);
+        }
+        if (!usuario.autenticar(loginInformado, senha)) {
+            log.warn("Login recusado: senha incorreta para {}", loginInformado);
+            throw new NegocioException(LOGIN_INVALIDO);
+        }
+        if (usuario.getStatus() != StatusUsuario.ATIVO) {
+            log.warn("Login recusado: usuário inativo: {}", loginInformado);
+            throw new NegocioException("Usuário inativo. Procure o administrador.");
+        }
+        log.info("Login realizado: {}", usuario.getLogin());
+        return usuario;
     }
 }

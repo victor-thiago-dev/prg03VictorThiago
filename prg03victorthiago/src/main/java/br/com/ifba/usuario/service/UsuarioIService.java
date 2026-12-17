@@ -16,4 +16,6 @@ public interface UsuarioIService extends GenericIService<Usuario> {
     List<Usuario> findByStatus(StatusUsuario status);
 
     List<Usuario> findByLoginOrNome(String texto);
+    
+    Usuario autenticar(String login, String senha);
 }
