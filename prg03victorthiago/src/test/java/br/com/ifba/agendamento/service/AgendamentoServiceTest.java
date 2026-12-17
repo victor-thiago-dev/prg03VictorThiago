@@ -138,4 +138,17 @@ class AgendamentoServiceTest {
 
         assertEquals(List.of(pedro), livres);
     }
+    
+    @Test
+    void deveListarSoOsAgendamentosDoCliente() {
+        Cliente carlos = new Cliente("Carlos", "44444444444", "74999990000", "carlos@exemplo.com");
+        carlos.setId(21L);
+        service.save(agendamento(joao, corte, amanhaAs(10, 0)));                        // da Ana
+        service.save(new Agendamento(carlos, pedro, central, corte, amanhaAs(11, 0)));  // do Carlos
+
+        List<Agendamento> daAna = service.findByCliente(ana);
+
+        assertEquals(1, daAna.size());
+        assertEquals(joao, daAna.get(0).getBarbeiro());
+    }
 }

@@ -9,6 +9,8 @@ import br.com.ifba.pessoa.entity.Pessoa;
 import br.com.ifba.usuario.interfaces.Autenticavel;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -56,8 +58,12 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @JoinColumn(name = "pessoa_id", nullable = false)
     private Pessoa pessoa;
 
-    @Transient
-    private final List<Perfil> perfis = new ArrayList<>();
+    // N:N: um usuário pode ter vários perfis (tabela usuarios_perfis)
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(name = "usuarios_perfis",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "perfil_id"))
+    private List<Perfil> perfis = new ArrayList<>();
 
     @Getter
     @Transient

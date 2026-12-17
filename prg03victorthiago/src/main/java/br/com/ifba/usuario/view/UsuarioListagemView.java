@@ -22,12 +22,7 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import br.com.ifba.agendamento.controller.AgendamentoIController;
-import br.com.ifba.agendamento.view.AgendamentoView;
 import br.com.ifba.barbearia.controller.BarbeariaIController;
-import br.com.ifba.pessoa.controller.BarbeiroIController;
-import br.com.ifba.pessoa.entity.Cliente;
-import br.com.ifba.servico.controller.ServicoIController;
 
 @Slf4j
 @Component
@@ -35,9 +30,6 @@ public class UsuarioListagemView extends JFrame {
 
     private final UsuarioIController controller;
     private final BarbeariaIController barbeariaController;
-    private final ServicoIController servicoController;
-    private final BarbeiroIController barbeiroController;
-    private final AgendamentoIController agendamentoController;
     private final JButton btnAgendar = new JButton("Agendar");
 
     private final DefaultTableModel modelo = new DefaultTableModel(
@@ -54,15 +46,11 @@ public class UsuarioListagemView extends JFrame {
     private final JButton btnEditar = new JButton("Editar");
     private final JButton btnRemover = new JButton("Remover");
 
-        public UsuarioListagemView(UsuarioIController controller,
-            BarbeariaIController barbeariaController, ServicoIController servicoController,
-            BarbeiroIController barbeiroController, AgendamentoIController agendamentoController) {
+    public UsuarioListagemView(UsuarioIController controller,
+        BarbeariaIController barbeariaController) {
         super("Usuários");
-        this.controller = controller; // recebe, não cria
+        this.controller = controller;
         this.barbeariaController = barbeariaController;
-        this.servicoController = servicoController;
-        this.barbeiroController = barbeiroController;
-        this.agendamentoController = agendamentoController;
         montarTela();
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(650, 400);
@@ -86,8 +74,6 @@ public class UsuarioListagemView extends JFrame {
         JPanel rodape = new JPanel();
         rodape.add(btnEditar);
         rodape.add(btnRemover);
-        rodape.add(btnAgendar);
-        btnAgendar.addActionListener(e -> agendar());
 
         add(topo, BorderLayout.NORTH);
         add(scroll, BorderLayout.CENTER);
@@ -117,7 +103,7 @@ public class UsuarioListagemView extends JFrame {
     }
 
     private void abrirCadastro() {
-        new UsuarioCadastroView(this, controller).setVisible(true);
+        new UsuarioCadastroView(this, controller, barbeariaController).setVisible(true);
         carregar();
     }
 
@@ -159,27 +145,5 @@ public class UsuarioListagemView extends JFrame {
                     "Erro", JOptionPane.ERROR_MESSAGE);
         }
         carregar();
-    }
-    
-    // abre a tela de agendamento para o cliente selecionado
-    private void agendar() {
-        int linha = tabela.getSelectedRow();
-        if (linha < 0) {
-            JOptionPane.showMessageDialog(this, "Selecione um usuário na lista.");
-            return;
-        }
-        String login = (String) modelo.getValueAt(linha, 0);
-        try {
-            Usuario usuario = controller.findByLogin(login);
-            if (!(usuario.getPessoa() instanceof Cliente cliente)) {
-                JOptionPane.showMessageDialog(this, "Só clientes podem agendar um horário.",
-                        "Atenção", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            new AgendamentoView(this, cliente, barbeariaController, servicoController,
-                    barbeiroController, agendamentoController).setVisible(true);
-        } catch (UsuarioNaoEncontradoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
-        }
     }
 }

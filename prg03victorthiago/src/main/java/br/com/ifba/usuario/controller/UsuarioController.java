@@ -57,4 +57,9 @@ public class UsuarioController implements UsuarioIController {
     public List<Usuario> findByLoginOrNome(String texto) {
         return service.findByLoginOrNome(texto);
     }
+    
+    @Override
+    public Usuario autenticar(String login, String senha) {
+        return service.autenticar(login, senha);
+    }
 }

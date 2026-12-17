@@ -9,6 +9,7 @@ import br.com.ifba.agendamento.entity.Agendamento;
 import br.com.ifba.agendamento.entity.StatusAgendamento;
 import br.com.ifba.infrastructure.exception.NegocioException;
 import br.com.ifba.pessoa.entity.Barbeiro;
+import br.com.ifba.pessoa.entity.Cliente;
 import br.com.ifba.servico.entity.Servico;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -121,5 +122,13 @@ public class AgendamentoService implements AgendamentoIService {
     private NegocioException recusar(String motivo) {
         log.warn("Operação recusada: {}", motivo);
         return new NegocioException(motivo);
+    }
+    
+    @Override
+    public List<Agendamento> findByCliente(Cliente cliente) {
+        if (cliente == null) {
+            throw recusar("Cliente não informado.");
+        }
+        return dao.findByClienteId(cliente.getId());
     }
 }
