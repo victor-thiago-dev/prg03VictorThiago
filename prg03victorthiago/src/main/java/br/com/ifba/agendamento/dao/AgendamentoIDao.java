@@ -23,4 +23,7 @@ public interface AgendamentoIDao {
 
     // agendamentos ainda ativos (status AGENDADO) do barbeiro naquele dia
     List<Agendamento> findAgendadosDoBarbeiroNoDia(Long barbeiroId, LocalDate dia);
+    
+    // agendamentos do cliente, do mais recente para o mais antigo
+    List<Agendamento> findByClienteId(Long clienteId);
 }
