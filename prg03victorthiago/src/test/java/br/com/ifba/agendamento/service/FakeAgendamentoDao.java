@@ -53,4 +53,11 @@ class FakeAgendamentoDao implements AgendamentoIDao {
                 .filter(a -> a.getStatus() == StatusAgendamento.AGENDADO)
                 .toList();
     }
+    
+    @Override
+    public List<Agendamento> findByClienteId(Long clienteId) {
+        return lista.stream()
+                .filter(a -> clienteId.equals(a.getCliente().getId()))
+                .toList();
+    }
 }
