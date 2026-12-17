@@ -1,31 +1,69 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package br.com.ifba.login.view;
 
-import br.com.ifba.usuario.repositorio.RepositorioUsuarioEmMemoria;
+import br.com.ifba.infrastructure.exception.NegocioException;
+import br.com.ifba.infrastructure.view.JanelaPadrao;
 import br.com.ifba.pessoa.entity.Cliente;
+import br.com.ifba.usuario.controller.PerfilIController;
+import br.com.ifba.usuario.controller.UsuarioIController;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import javax.swing.JOptionPane;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
-/**
- *
- * @author victo
- */
+@Slf4j
+@Component
 public class TelaCadastro extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastro.class.getName());
-    private final RepositorioUsuarioEmMemoria repositorio;
 
+    private static final String PERFIL_DO_CADASTRO = "CLIENTE";
 
-    /**
-     * Creates new form TelaCadastro
-     */
-    public TelaCadastro() {
+    private final UsuarioIController controller;
+    private final PerfilIController perfilController;
+    private Runnable aoFechar = () -> { };
+
+    public TelaCadastro(UsuarioIController controller, PerfilIController perfilController) {
+        this.controller = controller; // recebe, não cria
+        this.perfilController = perfilController;
         initComponents();
-        this.repositorio = new RepositorioUsuarioEmMemoria();
+        ajustarJanela();
+    }
+
+    private void ajustarJanela() {
+        // fechar o cadastro não encerra o app: volta para o login
+        setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        JanelaPadrao.centralizar(this, 480, 520);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                aoFechar.run();
+            }
+        });
+    }
+
+    public void abrir(Runnable aoFechar) {
+        this.aoFechar = aoFechar;
+        limparCampos();
+        setVisible(true);
+    }
+
+    private void limparCampos() {
+        txtNome.setText("");
+        txtCpf.setText("");
+        txtTelefone.setText("");
+        txtEmail.setText("");
+        txtLogin.setText("");
+        txtSenha.setText("");
+        txtConfirmarSenha.setText("");
+    }
+
+    private void erro(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Erro", JOptionPane.ERROR_MESSAGE);
     }
 
     /**
@@ -100,71 +138,42 @@ public class TelaCadastro extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        // TODO add your handling code here:
-        //Captura e limpa os dados de todos os campos
         String nome = txtNome.getText().trim();
         String cpf = txtCpf.getText().trim();
         String email = txtEmail.getText().trim();
         String telefone = txtTelefone.getText().trim();
         String login = txtLogin.getText().trim();
-        String senha = new String(txtSenha.getPassword()).trim();
-        String confirmarSenha = new String(txtConfirmarSenha.getPassword()).trim();
-        
-        
-        //Verifica se algum campo esta vazio
-        if (!ValidadorUsuario.camposPreenchidos(nome, cpf, email, telefone, login, senha, confirmarSenha)) {
-            JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos!", "Erro", JOptionPane.ERROR_MESSAGE);
-        } else if (!ValidadorUsuario.cpfValido(cpf)) {
-            //verifica se o CPF tem 11 dígitos numéricos
-            JOptionPane.showMessageDialog(null, "CPF inválido!", "Erro", JOptionPane.ERROR_MESSAGE);
-        } else if (!ValidadorUsuario.senhaForte(senha)) {
-            //verifica o tamanho mínimo da senha
-            JOptionPane.showMessageDialog(null, "A senha deve ter no mínimo " + ValidadorUsuario.TAMANHO_MINIMO_SENHA + " caracteres!", "Erro", JOptionPane.ERROR_MESSAGE);
-        } else if (!ValidadorUsuario.senhasIguais(senha, confirmarSenha)) {
-            //verifica se as senhas são diferentes
-            JOptionPane.showMessageDialog(null, "As senhas não coincidem!", "Erro", JOptionPane.ERROR_MESSAGE);
-        } else if (ValidadorUsuario.contemPalavraProibida(login)) {
-            JOptionPane.showMessageDialog(null, "Login contém palavra não permitida", "Erro", JOptionPane.ERROR_MESSAGE);
-        } else {
-            //Todos os campos preenchidos corretamente
-            Cliente cliente = new Cliente(nome, cpf, telefone, email);
-            Usuario usuario = new Usuario(cliente, login, senha);
-            repositorio.cadastrar(usuario);
+        String senha = new String(txtSenha.getPassword());
+        String confirmarSenha = new String(txtConfirmarSenha.getPassword());
 
-            JOptionPane.showMessageDialog(null, "Usuário " + cliente.getNome() + " cadastrado com sucesso!");
+        // validações de tela: só feedback imediato (as regras de negócio estão no UsuarioService)
+        if (!ValidadorUsuario.camposPreenchidos(nome, cpf, email, telefone, login, senha, confirmarSenha)) {
+            erro("Por favor, preencha todos os campos!");
+            return;
+        }
+        if (!ValidadorUsuario.senhasIguais(senha, confirmarSenha)) {
+            erro("As senhas não coincidem!");
+            return;
+        }
+
+        try {
+            Usuario usuario = new Usuario(new Cliente(nome, cpf, telefone, email), login, senha);
+            perfilController.findByNome(PERFIL_DO_CADASTRO).ifPresent(usuario::adicionarPerfil);
+            controller.save(usuario);
+            JOptionPane.showMessageDialog(this, "Usuário " + nome + " cadastrado com sucesso! Agora é só entrar.");
+            dispose();
+        } catch (NegocioException e) {
+            erro(e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Falha ao cadastrar o usuário", e);
+            erro("Não foi possível cadastrar. Verifique se CPF, e-mail ou login já estão cadastrados "
+                    + "e se o banco de dados está acessível.");
         }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        // TODO add your handling code here:
-        //fecha a tela
-        this.dispose(); 
+        dispose(); // volta para o login
     }//GEN-LAST:event_btnCancelarActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaCadastro().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrar;

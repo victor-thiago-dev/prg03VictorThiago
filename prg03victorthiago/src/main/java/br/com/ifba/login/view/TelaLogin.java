@@ -1,24 +1,80 @@
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package br.com.ifba.login.view;
 
+import br.com.ifba.agendamento.view.TelaCliente;
+import br.com.ifba.infrastructure.exception.NegocioException;
+import br.com.ifba.infrastructure.view.JanelaPadrao;
+import br.com.ifba.pessoa.entity.Admin;
+import br.com.ifba.pessoa.entity.Cliente;
+import br.com.ifba.usuario.controller.UsuarioIController;
 import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.view.UsuarioListagemView;
+import java.awt.Image;
+import javax.swing.ImageIcon;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import javax.swing.JOptionPane;
 
-/**
- *
- * @author victo
- */
+@Slf4j
+@Component
 public class TelaLogin extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaLogin.class.getName());
 
-    /**
-     * Creates new form TelaLogin
-     */
-    public TelaLogin() {
+    private final UsuarioIController controller;
+    private final TelaCadastro telaCadastro;
+    private final TelaCliente telaCliente;
+    private final UsuarioListagemView telaAdministracao;
+
+    public TelaLogin(UsuarioIController controller, TelaCadastro telaCadastro,
+            TelaCliente telaCliente, UsuarioListagemView telaAdministracao) {
+        this.controller = controller; // recebe, não cria
+        this.telaCadastro = telaCadastro;
+        this.telaCliente = telaCliente;
+        this.telaAdministracao = telaAdministracao;
         initComponents();
+        ajustarJanela();
+    }
+
+    private void ajustarJanela() {
+        getContentPane().remove(jScrollPane1); // tira a caixa branca
+        jScrollPane1.setVisible(false);
+        // a foto tem 100x100, mas a moldura do formulário tem 96x81 e cortava a imagem:
+        // aqui ela entra inteira (81x81, sem distorcer), no mesmo lugar de antes
+        ImageIcon foto = new ImageIcon(getClass().getResource("/br/com/ifba/login/imagens/imagemlogin.png"));
+        lblImagem.setIcon(new ImageIcon(foto.getImage().getScaledInstance(81, 81, Image.SCALE_SMOOTH)));
+        lblImagem.setText("");
+        getContentPane().add(lblImagem, new org.netbeans.lib.awtextra.AbsoluteConstraints(174, 19, 81, 81));
+
+        JanelaPadrao.centralizar(this, 480, 520);
+        getRootPane().setDefaultButton(btnEntrar); // Enter também entra
+    }
+
+    private void entrar(Usuario usuario) {
+        txtSenha.setText("");
+        if (usuario.getPessoa() instanceof Cliente cliente) {
+            setVisible(false);
+            telaCliente.abrir(cliente, this::reexibir);
+        } else if (usuario.getPessoa() instanceof Admin) {
+            setVisible(false);
+            telaAdministracao.setVisible(true);
+        } else {
+            mostrarErro("A área do barbeiro ainda não está disponível.");
+        }
+    }
+    
+    private void mostrarErro(String mensagem) {
+        JOptionPane.showMessageDialog(this, mensagem, "Erro de login", JOptionPane.ERROR_MESSAGE);
+        txtSenha.setText("");
+        txtSenha.requestFocusInWindow();
+    }
+
+    private void reexibir() {
+        txtLogin.setText("");
+        txtSenha.setText("");
+        setVisible(true);
+        txtLogin.requestFocusInWindow();
     }
 
     /**
@@ -90,60 +146,25 @@ public class TelaLogin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLoginActionPerformed
-        // TODO add your handling code here:
+        txtSenha.requestFocusInWindow(); // Enter no login pula para a senha
     }//GEN-LAST:event_txtLoginActionPerformed
 
     private void btnEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntrarActionPerformed
-        // TODO add your handling code here:
-        String login = txtLogin.getText();
-        String senha = new String(txtSenha.getPassword());
-        Usuario usuario = new Usuario();
-        
-        usuario.setLogin(login);
-        usuario.setSenha(senha);
-        
-        if(usuario.autenticar(login, senha)){
-            javax.swing.JOptionPane.showMessageDialog(this, "Acesso liberado!", "Sucesso", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-        }else{
-            javax.swing.JOptionPane.showMessageDialog(this, "Login ou senha incorretos.", "Erro", javax.swing.JOptionPane.ERROR_MESSAGE);
+        try {
+            Usuario usuario = controller.autenticar(txtLogin.getText(), new String(txtSenha.getPassword()));
+            entrar(usuario);
+        } catch (NegocioException e) {
+            mostrarErro(e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Falha ao autenticar", e);
+            mostrarErro("Não foi possível entrar. Verifique se o banco de dados está acessível.");
         }
-        
-        txtMensagem.setText("Login digitado: " + usuario.getLogin() + "\nSenha digitada: " + usuario.getSenha());
     }//GEN-LAST:event_btnEntrarActionPerformed
 
     private void lblCadastreSeMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCadastreSeMouseClicked
-        // TODO add your handling code here:
-        //Ao clicar abre a tela de cadastro
-        TelaCadastro telaCadastro = new TelaCadastro();
-        telaCadastro.setVisible(true);
-        //fecha a tela
-        this.dispose(); 
+        setVisible(false);
+        telaCadastro.abrir(this::reexibir); // quando o cadastro fecha, o login volta
     }//GEN-LAST:event_lblCadastreSeMouseClicked
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaLogin().setVisible(true));
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEntrar;
